@@ -1,99 +1,109 @@
 from functools import reduce
-users = [
-    {
-        "name": "Harshit",
-        "age": 23,
-        "country": "India",
-        "email": "harshit@example.com",
-        "department": "CSE",
-        "spent": 600,
-        "active": True
-    },
-    {
-        "name": "Rohit",
-        "age": 30,
-        "country": "USA",
-        "email": "@example.com",
-        "department": "Marketing",
-        "spent": 300,
-        "active": True
-    },
-    {
-        "name": "Ratan",
-        "age": 48,
-        "country": "Australia",
-        "email": "ratan@example.com",
-        "department": "Finance",
-        "spent": 400,
-        "active": False
-    },
-    {
-        "name": "rehman",
-        "age": 27,
-        "country": "nepal",
-        "email": "rehman@example.com",
-        "department": "Accounts",
-        "spent": 720,
-        "active": True
-    },
-    {
-        "name": "King",
-        "age": 31,
-        "country": "USA",
-        "email": "king@example.com",
-        "department": "HR",
-        "spent": 300,
-        "active": True
-    },
-    {
-        "name": "Zack",
-        "age": 29,
-        "country": "Japan",
-        "email": "zack@example.com",
-        "department": "Design",
-        "spent": 520,
-        "active": False
-    }
+import json, csv
+
+# List of student dictionaries with details
+students = [
+    {"id": 151, "name": "Harshit", "marks": 90, "branch": "CSE", "active": True},
+    {"id": 152, "name": "Chandana", "marks": 99, "branch": "CSE", "active": True},
+    {"id": 155, "name": "Aswin", "marks": 85, "branch": "ECE", "active": False},
+    {"id": 100, "name": "kavin", "marks": 77, "branch": "ME", "active": False},
+    {"id": 160, "name": "Kishore", "marks": 60, "branch": "ECE", "active": True},
+    {"id": 159, "name": "Karthik Arli", "marks": 93, "branch": "ME", "active": False}
 ]
- 
- 
- 
- 
-sorted_by_spent = sorted(users, key=lambda u: u["spent"], reverse=True)
-print(sorted_by_spent)
- 
-#extract all emails
-emails = list(map(lambda u: u["email"], users))
-print(emails)
- 
-#filter active users
-active_users = list(filter(lambda u: u["active"], users))
-print(active_users)
- 
-#reduce total spent
-total_spent = reduce(lambda acc, u: acc + u["spent"], users, 0)
-print(total_spent)
- 
-#Comprehensions
- 
-indian_names = [u["name"] for u in users if u["country"] == "India"]
-print(indian_names)
- 
-email_active_map = {u["email"]: u["active"] for u in users}
-print(email_active_map)
- 
-name_char_pairs = [(u["name"], c) for u in users for c in u["name"]]
-print(name_char_pairs)
- 
-#Backend Data Transformation
- 
- 
-active_india = [u for u in users if u["active"] and u["country"] == "India"]
- 
-segmented = [{**u, "segment": "High" if u["spent"] > 500 else "Low"} for u in active_india]
- 
-final = sorted(segmented, key=lambda u: u["name"])
- 
-print([(u["name"], u["segment"], u["country"], u["spent"]) for u in final])
- 
- 
+
+# Function to check if student belongs to CSE branch
+def is_cse(student: dict) -> bool:
+    return student["branch"] == "CSE"
+
+# Same check using lambda
+is_cse_lambda = lambda s: s["branch"] == "CSE"
+
+print(is_cse(students[0]))        
+print(is_cse_lambda(students[0])) 
+
+# Extract all student names using map
+names = list(map(lambda s: s["name"], students))
+print(names)
+
+# Filter only active students
+active_students = list(filter(lambda s: s["active"], students))
+# Printing names of active students 
+print([s["name"] for s in active_students])
+
+# Calculate total marks using reduce
+total = reduce(lambda acc, s: acc + s["marks"], students, 0)
+print(total)
+
+
+total = 0
+for s in students:
+    total += s["marks"]
+print(total)
+
+# Extract names 
+names = [s["name"] for s in students]
+print(names)
+
+# Get all CSE students
+cse_students = [s for s in students if s["branch"] == "CSE"]
+print([s["name"] for s in cse_students])
+
+# Directly extract names of CSE students
+cse_names = [s["name"] for s in students if s["branch"] == "CSE"]
+print(cse_names)
+
+# Create dictionary mapping ID → Name
+id_toname = {s["id"]: s["name"] for s in students}
+print(id_toname)
+
+# Create pairs of (name, branch) for each student
+branches = ["CSE", "ECE", "ME"]
+pairs = [(s["name"], b) for s in students for b in branches if s["branch"] == b]
+print(pairs)
+
+# Sort students by marks (descending)
+by_mark = sorted(students, key=lambda s: s["marks"], reverse=True)
+print([(s["name"], s["marks"]) for s in by_mark])
+
+# Group students by branch using setdefault
+groups = {}
+for s in students:
+    groups.setdefault(s["branch"], []).append(s)
+print({k: [x["name"] for x in v] for k, v in groups.items()})
+
+# Enrich active students with grade (A if marks >= 80 else B)
+active = [s for s in students if s["active"]]
+enriched = [{**s, "grade": "A" if s["marks"] >= 80 else "B"} for s in active]
+# Sort enriched students by marks
+final = sorted(enriched, key=lambda s: s["marks"], reverse=True)
+print([(s["name"], s["grade"], s["marks"]) for s in final])
+
+# Write to a text file
+with open("marks.txt", "w", encoding="utf-8") as f:
+    f.write("Marks file\n")
+    f.write(f"Total students: {len(students)}")  # use dynamic count
+# Read back the text file
+with open("marks.txt", "r", encoding="utf-8") as f:
+    content = f.read()
+print(content)
+
+# Write students to JSON file
+with open("students.json", "w", encoding="utf-8") as f:
+    json.dump(students, f, indent=2)
+# Read back JSON file
+with open("students.json", "r", encoding="utf-8") as f:
+    loaded = json.load(f)
+print(loaded[0])  
+
+# Write students to CSV file
+with open("students.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.DictWriter(f, fieldnames=["id", "name", "marks", "branch", "active"])
+    writer.writeheader()
+    for s in students:
+        writer.writerow(s)
+
+# Read back CSV file
+with open("students.csv", "r", encoding="utf-8") as f:
+    reader = csv.DictReader(f)
+    rows = list(reader)
+print(rows[0])  
